@@ -58,6 +58,7 @@ def test_register_bids_file_name(
         ),
         data_dir_path=tmp_path,
         loris_bids_dataset=dataset,
+        module_importers=[],
     )
     stored_path = dataset.path / name
     full_path = tmp_path / stored_path
@@ -125,6 +126,7 @@ def test_static_files_have_no_suffix_or_entities(env: Env, tmp_path: Path, copy:
         ),
         data_dir_path=tmp_path,
         loris_bids_dataset=dataset,
+        module_importers=[],
     )
 
     copy_bids_static_files(env, importer)
