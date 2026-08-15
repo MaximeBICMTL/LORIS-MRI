@@ -12,7 +12,7 @@ from lib.db.base import Base
 class DbBidsMriScanType(Base):
     __tablename__ = 'bids_mri_scan_type_rel'
 
-    scan_type_id                : Mapped[int]        = mapped_column('MRIScanTypeID', ForeignKey('mri_scan_type.MriScanTypeID'), primary_key=True, autoincrement=False)
+    scan_type_id                : Mapped[int]        = mapped_column('MRIScanTypeID', ForeignKey('mri_scan_type.ID'), primary_key=True, autoincrement=False)
     category_id                 : Mapped[int | None] = mapped_column('BIDSCategoryID', ForeignKey('bids_category.BIDSCategoryID'))
     subcategory_id              : Mapped[int | None] = mapped_column('BIDSScanTypeSubCategoryID', ForeignKey('bids_scan_type_subcategory.BIDSScanTypeSubCategoryID'))
     bids_scan_type_id           : Mapped[int | None] = mapped_column('BIDSScanTypeID', ForeignKey('bids_scan_type.BIDSScanTypeID'))

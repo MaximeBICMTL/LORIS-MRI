@@ -63,7 +63,8 @@ def test_ephys_browser_session_access(
         permissions=[] if permission is None else [permissions[permission]],
     )
 
-    session = DbSession(candidate_id=1, visit_label='V1', project=project, site=site, active=session_active)
+    # C-BIG uses CandID until the session schema is upgraded.
+    session = DbSession(cand_id=1, visit_label='V1', project=project, site=site, active=session_active)
 
     env.db.add_all([module, view_all, view_own, user])
 

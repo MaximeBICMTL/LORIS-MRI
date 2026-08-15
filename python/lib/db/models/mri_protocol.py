@@ -16,7 +16,7 @@ class DbMriProtocol(Base):
     id                       : Mapped[int]            = mapped_column('ID', primary_key=True)
     site_id                  : Mapped[int | None]     = mapped_column('CenterID', ForeignKey('psc.CenterID'))
     scanner_id               : Mapped[int | None]     = mapped_column('ScannerID', ForeignKey('mri_scanner.ID'))
-    scan_type_id             : Mapped[int]            = mapped_column('MriScanTypeID', ForeignKey('mri_scan_type.MriScanTypeID'))
+    scan_type_id             : Mapped[int]            = mapped_column('Scan_type', ForeignKey('mri_scan_type.ID'))
     tr_min                   : Mapped[Decimal | None] = mapped_column('TR_min')
     tr_max                   : Mapped[Decimal | None] = mapped_column('TR_max')
     te_min                   : Mapped[Decimal | None] = mapped_column('TE_min')

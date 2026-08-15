@@ -87,7 +87,7 @@ def register_mri_scan_protocol_identification_error(
         return scan
 
     scan = DbMriScanProtocolIdentificationError(
-        candidate_id             = candidate.id,
+        cand_id                  = candidate.cand_id,
         pscid                    = candidate.psc_id,
         dicom_archive_id         = dicom_archive_id,
         time_run                 = datetime.now(),
@@ -155,7 +155,7 @@ def register_mri_scan_protocol_validation_error(
     violation = DbMriScanProtocolValidationError(
         time_run                 = datetime.now(),
         dicom_archive_id         = dicom_archive_id,
-        candidate_id             = session.candidate_id,
+        cand_id                  = session.cand_id,
         visit_label              = session.visit_label,
         scan_type_id             = scan_type.id,
         file_path                = file_path,

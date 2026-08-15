@@ -3,7 +3,6 @@ from datetime import date, datetime
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-import lib.db.models.cohort as db_cohort
 import lib.db.models.mri_scan_protocol_identification_error as db_mri_scan_protocol_identification_error
 import lib.db.models.mri_scan_protocol_validation_error as db_mri_scan_protocol_validation_error
 import lib.db.models.project as db_project
@@ -23,12 +22,14 @@ class DbCandidate(Base):
     external_id             : Mapped[str | None]  = mapped_column('ExternalID')
     date_of_birth           : Mapped[date | None] = mapped_column('DoB')
     date_of_death           : Mapped[date | None] = mapped_column('DoD')
-    date_of_death_precision : Mapped[str | None]  = mapped_column('DoD_precision')
+    # C-BIG OVERRIDE START
+    # Restore DoD_precision when C-BIG updates to LORIS 30.
+    # C-BIG OVERRIDE END
     edc                     : Mapped[date | None] = mapped_column('EDC')
     sex                     : Mapped[str | None]  = mapped_column('Sex')
     registration_site_id    : Mapped[int]         = mapped_column('RegistrationCenterID', ForeignKey('psc.CenterID'))
     registration_project_id : Mapped[int]         = mapped_column('RegistrationProjectID', ForeignKey('Project.ProjectID'))
-    registration_cohort_id  : Mapped[int | None]  = mapped_column('RegistrationCohortID', ForeignKey('cohort.CohortID'))
+    # C-BIG does not have RegistrationCohortID; omit its mapping and relationship.
     ethnicity               : Mapped[str | None]  = mapped_column('Ethnicity')
     active                  : Mapped[bool]        = mapped_column('Active', YNBool, default=True)
     date_active             : Mapped[date | None] = mapped_column('Date_active')
@@ -51,7 +52,6 @@ class DbCandidate(Base):
     sessions             : Mapped[list['db_session.DbSession']] = relationship('DbSession', back_populates='candidate')
     registration_site    : Mapped['db_site.DbSite']             = relationship('DbSite')
     registration_project : Mapped['db_project.DbProject']       = relationship('DbProject')
-    registration_cohort  : Mapped['db_cohort.DbCohort | None']  = relationship('DbCohort')
     mri_scan_protocol_identification_errors: Mapped[list['db_mri_scan_protocol_identification_error.DbMriScanProtocolIdentificationError']] \
         = relationship('DbMriScanProtocolIdentificationError', back_populates='candidate')
     mri_scan_protocol_validation_errors: Mapped[list['db_mri_scan_protocol_validation_error.DbMriScanProtocolValidationError']] \

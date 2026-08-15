@@ -16,10 +16,12 @@ from lib.db.models.mri_protocol_group import DbMriProtocolGroup
 from lib.db.models.mri_scan_protocol_identification_error import DbMriScanProtocolIdentificationError
 from lib.db.models.mri_scan_session_identification_error import DbMriScanSessionIdentificationError
 from lib.db.models.mri_scan_type import DbMriScanType
+from lib.db.models.session import DbSession
 from lib.db.queries.bids_mri_scan_type import try_get_bids_mri_scan_type_with_scan_type_id
 from lib.env import Env
 from lib.imaging_lib.mri_scan_errors import (
     register_mri_scan_protocol_identification_error,
+    register_mri_scan_protocol_validation_error,
     register_mri_scan_session_identification_error,
 )
 
@@ -68,7 +70,8 @@ def test_scan_protocol_identification_error_deduplication(env: Env, echo_number:
     env.db.commit()
     env.db.expire_all()
     assert register_mri_scan_protocol_identification_error(*args).id == scan.id
-    assert scan.candidate_id == candidate.id
+    assert scan.cand_id == candidate.cand_id
+    assert scan.candidate is candidate
     assert scan.pscid == 'DCC001'
     assert scan.protocol_group_id == group_id
     assert scan.te_range == '0.01'
@@ -96,3 +99,27 @@ def test_bids_mapping_requires_category_and_suffix(env: Env):
     assert mapping.category is not None
     assert mapping.category.name == 'anat'
     assert try_get_bids_mri_scan_type_with_scan_type_id(env.db, 2) is None
+
+
+def test_scan_protocol_validation_error_uses_cbig_candidate_key(env: Env):
+    candidate = DbCandidate(id=7, cand_id=111111, psc_id='DCC001',
+                            registration_site_id=1, registration_project_id=1)
+    session = DbSession(id=1, cand_id=candidate.cand_id, candidate=candidate,
+                        site_id=1, project_id=1, visit_label='V1')
+    scan_type = DbMriScanType(id=1, name='T1w')
+    env.db.add_all([candidate, session, scan_type])
+    kwargs: dict[str, Any] = dict(
+        session=session, dicom_archive=None, scan_type=scan_type,
+        file_path=Path('image.nii'), patient_name='patient', series_uid='1.2.3',
+        echo_time=0.01, echo_number=None, phase_encoding_direction=None,
+        protocol_check_group_id=None, check_id=None, severity='warning',
+        header='EchoTime', value='0.01', valid_range='0.02-0.03', valid_regex=None,
+    )
+    error = register_mri_scan_protocol_validation_error(env, **kwargs)
+    env.db.commit()
+    error_id = error.id
+    env.db.expire_all()
+    assert error.cand_id == 111111
+    assert error.candidate is candidate
+    assert error.scan_type_id == scan_type.id
+    assert register_mri_scan_protocol_validation_error(env, **kwargs).id == error_id
