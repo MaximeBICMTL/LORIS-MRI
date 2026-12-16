@@ -1,8 +1,9 @@
 -- Add the Brainstorm project to the imaging test data for the MEG CTF integration test.
 -- TODO: Upstream Brainstorm and MEG in Raisinbread once MEG is merged and then delete this file.
 
-INSERT INTO `Project` (`Name`, `Alias`, `recruitmentTarget`, `showSummaryOnLogin`)
-VALUES ('Brainstorm', 'BS', 0, 0);
+-- C-BIG override: the deployed Project table has no showSummaryOnLogin column.
+INSERT INTO `Project` (`Name`, `Alias`, `recruitmentTarget`)
+VALUES ('Brainstorm', 'BS', 0);
 SET @brainstorm_project_id := LAST_INSERT_ID();
 
 INSERT INTO `project_cohort_rel` (`ProjectID`, `CohortID`)
@@ -32,10 +33,10 @@ VALUES (
     '2026-01-01',
     'Human'
 );
-SET @brainstorm_candidate_id := LAST_INSERT_ID();
 
 INSERT INTO `session` (
-    `CandidateID`,
+    -- C-BIG override: sessions reference the external CandID, not candidate.ID.
+    `CandID`,
     `CenterID`,
     `ProjectID`,
     `VisitNo`,
@@ -47,7 +48,7 @@ INSERT INTO `session` (
     `Date_registered`
 )
 VALUES (
-    @brainstorm_candidate_id,
+    900001,
     1,
     @brainstorm_project_id,
     1,

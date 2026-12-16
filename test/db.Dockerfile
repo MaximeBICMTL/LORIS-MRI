@@ -1,11 +1,8 @@
-FROM mariadb:latest
+# C-BIG override: match the deployed database version.
+FROM mariadb:10.6.19
 
-# Copy the SQL schema files and the Raisinbread data from the main LORIS repository. The
-# `loris_core` build context is supplied by Docker Compose, so it does not need to live inside this
-# repository.
-COPY --from=loris_core SQL/*.sql .
-COPY --from=loris_core raisinbread/instruments/instrument_sql/*.sql ./raisinbread/instruments/
-COPY --from=loris_core raisinbread/RB_files/*.sql ./raisinbread/
+# C-BIG override: use the deployed schema and compatible synthetic seeds without a core checkout.
+COPY test/cbig/schema.sql test/cbig/seed.sql ./
 
 # Override the LORIS core Raisinbread schema with the versions maintained by LORIS-MRI.
 COPY test/RB_SQL/*.sql ./raisinbread/
@@ -22,15 +19,9 @@ RUN ( \
         echo "CREATE DATABASE $DATABASE_NAME; USE $DATABASE_NAME;" && \
         echo "CREATE USER '$DATABASE_USER'@'%' IDENTIFIED BY '$DATABASE_PASS';" && \
         echo "GRANT SELECT,INSERT,UPDATE,DELETE,DROP,CREATE TEMPORARY TABLES ON $DATABASE_NAME.* TO '$DATABASE_USER'@'%';" && \
+        # C-BIG override: seed the snapshot before applying the shared imaging fixtures.
         cat \
-        0000-00-00-schema.sql \
-        0000-00-01-Modules.sql \
-        0000-00-02-Permission.sql \
-        0000-00-03-ConfigTables.sql \
-        0000-00-04-Help.sql \
-        0000-00-05-ElectrophysiologyTables.sql \
-        0000-00-06-BiobankTables.sql \
-        raisinbread/instruments/*.sql \
+        schema.sql seed.sql \
         raisinbread/*.sql \
     ) > source.sql
 

@@ -115,3 +115,7 @@ chmod 640 $mridir/config/config.py
 chgrp $group $mridir/config/config.py
 sed -e "s#DBNAME#$mysqldb#g" -e "s#DBUSER#$mysqluser#g" -e "s#DBPASS#$mysqlpass#g" -e "s#DBHOST#$mysqlhost#g" $mridir/install/templates/config_template.py > $mridir/config/config.py
 echo "config file for python import scripts is located at $mridir/config/config.py"
+# C-BIG override: expose the generated profiles through the legacy configuration layout.
+mkdir -p "$mridir/config/.loris_mri"
+ln -s ../config.py "$mridir/config/.loris_mri/database_config.py"
+ln -s ../"$prodfilename" "$mridir/config/.loris_mri/$prodfilename"

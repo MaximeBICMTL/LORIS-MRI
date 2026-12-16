@@ -103,19 +103,7 @@ jobs:
     - name: Check out LORIS-MRI
       uses: actions/checkout@v7
 
-    - name: Select LORIS core ref
-      id: loris
-      env:
-        PR_BODY: ${{ github.event.pull_request.body }}
-        DEFAULT_LORIS_REF: ${{ github.base_ref || github.ref_name }}
-      run: |
-        ref="$DEFAULT_LORIS_REF"
-        line="${PR_BODY%%$'\n'*}"
-        if [[ "$line" =~ ^LORIS\ PR:[[:blank:]]*https://github\.com/aces/[Ll]oris/pull/([1-9][0-9]*)/?[[:space:]]*$ ]]; then
-          ref="refs/pull/${BASH_REMATCH[1]}/head"
-        fi
-        echo "Using LORIS core ref: $ref"
-        echo "ref=$ref" >> "$GITHUB_OUTPUT"
+    # C-BIG override: the committed database fixture replaces upstream core ref selection.
 
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v4
@@ -129,5 +117,5 @@ jobs:
     - name: Run integration tests
       env:
         LORIS_TEST_COMPOSE_OVERRIDE: ./test/docker-compose.ci.yml
-        LORIS_REF: ${{ steps.loris.outputs.ref }}
+        # C-BIG override: the runner loads the committed C-BIG schema and seeds.
       run: ./test/run_integration_tests.sh

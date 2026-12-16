@@ -21,8 +21,7 @@ services:
     build:
       context: ..
       dockerfile: test/db.Dockerfile
-      additional_contexts:
-        loris_core: ${LORIS_CORE_DIR:?Set LORIS_CORE_DIR to a LORIS core checkout}
+      # C-BIG override: the database schema and seeds are committed in this repository.
       args:
         DATABASE_NAME: ${DATABASE_NAME:-TestDatabase}
         DATABASE_USER: ${DATABASE_USERNAME:-TestUsername}
